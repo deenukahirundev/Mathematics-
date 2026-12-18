@@ -10,11 +10,11 @@
 body{background:linear-gradient(180deg,#87CEEB,#E8F5E9);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:10px}
 h1{font-size:24px}
 #score{font-size:16px;font-weight:bold;margin:8px;background:white;padding:6px 15px;border-radius:20px}
-#game{width:100%;max-width:600px;height:220px;background:#A5D6A7;border:3px solid #2E7D32;border-radius:15px;position:relative;overflow:hidden}
-#ground{position:absolute;bottom:0;width:100%;height:35px;background:#8D6E63;border-top:3px solid #5D4037}
-#snake{position:absolute;bottom:30px;left:30px;font-size:48px;z-index:5;transform:scaleX(-1)}
-#rock{position:absolute;bottom:30px;right:-50px;font-size:45px}
-#coin{position:absolute;bottom:90px;right:-30px;font-size:25px}
+#game{width:100%;max-width:600px;height:240px;background:#A5D6A7;border:3px solid #2E7D32;border-radius:15px;position:relative;overflow:hidden;touch-action:none}
+#ground{position:absolute;bottom:0;width:100%;height:35px;background:#8D6E63;border-top:3px solid #5D4037;z-index:1}
+#snake{position:absolute;bottom:35px;left:40px;font-size:52px;line-height:1;z-index:5;transform:scaleX(-1)}
+#rock{position:absolute;bottom:35px;right:-80px;font-size:48px;z-index:4;line-height:1}
+#coin{position:absolute;bottom:120px;right:-40px;font-size:28px;z-index:4}
 #msg{margin-top:10px;font-weight:bold;text-align:center}
 button{margin-top:10px;padding:12px 25px;border:none;border-radius:15px;background:#2E7D32;color:white;font-size:15px;font-weight:bold;cursor:pointer}
 .topBtns{display:flex;gap:8px}
@@ -29,8 +29,8 @@ button{margin-top:10px;padding:12px 25px;border:none;border-radius:15px;backgrou
 <body>
 <h1>🐍 Snake Runner 🪨</h1>
 <div id="score">Score: 0 | High: 0</div>
-<div id="game" onclick="jump()"><div id="snake">🐍</div><div id="rock">🪨</div><div id="coin">⭐</div><div id="ground"></div></div>
-<div id="msg">Tap / Space obala paninapan!</div>
+<div id="game"><div id="snake">🐍</div><div id="rock">🪨</div><div id="coin">⭐</div><div id="ground"></div></div>
+<div id="msg">▶️ Play obala Tap karapan!</div>
 <div class="topBtns"><button onclick="startGame()">▶️ Play</button><button onclick="openRank()">⚙️ Ranking</button></div>
 <div style="font-size:12px;color:#666;margin-top:8px">🪨 walin paninapan! ⭐ gaththoth +20!</div>
 
@@ -61,55 +61,102 @@ const firebaseConfig = {
   appId: "1:210698355509:web:1fe56f961d6840b1be827c"
 };
 let db=null;
-try{ firebase.initializeApp(firebaseConfig); db=firebase.database(); }catch(e){ console.log("Offline mode"); }
+try{ firebase.initializeApp(firebaseConfig); db=firebase.database(); }catch(e){}
 
-let snake=document.getElementById("snake"), rock=document.getElementById("rock"), coin=document.getElementById("coin"), scoreEl=document.getElementById("score"), msg=document.getElementById("msg");
-let jumping=false, score=0, high=parseInt(localStorage.getItem("snakeHigh")||0), gameOver=false, gameStarted=false, speed=6, timer=null, rockSize=45;
+let snake=document.getElementById("snake"), rock=document.getElementById("rock"), coin=document.getElementById("coin"), game=document.getElementById("game"), scoreEl=document.getElementById("score"), msg=document.getElementById("msg");
+let score=0, high=parseInt(localStorage.getItem("snakeHigh")||0), gameStarted=false, gameOver=false;
+let snakeY=35, velocity=0, gravity=0.9, jumpPower=16, isJumping=false;
+let rockX=-80, coinX=-40, speed=5, rockSize=48, raf=null, lastRockScore=0;
 
-function jump(){ if(jumping||gameOver||!gameStarted) return; jumping=true; let up=30;
-let upT=setInterval(()=>{ if(up>=130){ clearInterval(upT); let dT=setInterval(()=>{ if(up<=30){ clearInterval(dT); jumping=false; snake.style.bottom="30px"; } else{ up-=6; snake.style.bottom=up+"px"; } },15);} else{ up+=6; snake.style.bottom=up+"px"; } },15); }
+function jump(){
+  if(!gameStarted || gameOver) return;
+  if(!isJumping){
+    isJumping=true; velocity=jumpPower;
+    snake.style.transform="scaleX(-1) rotate(-10deg)";
+  }
+}
+game.addEventListener("touchstart",e=>{ e.preventDefault(); jump(); },{passive:false});
+game.addEventListener("click",jump);
 document.addEventListener("keydown",e=>{ if(e.code==="Space"){ e.preventDefault(); jump(); }});
 
-function startGame(){ score=0; speed=6; gameOver=false; gameStarted=true; rock.style.right="-50px"; coin.style.right="-30px"; msg.innerText="Paninapan! 🐍💨"; clearInterval(timer);
-timer=setInterval(()=>{
-let rp=parseInt(rock.style.right)||-50; rp+=speed;
-if(rp>650){ rp=-50; score+=10; if(speed<15) speed+=0.4; let r=Math.random(); if(r<0.3){ rock.innerText="🪨🪨"; rockSize=70; } else { rock.innerText="🪨"; rockSize=45; } }
-rock.style.right=rp+"px";
-let cp=parseInt(coin.style.right)||-30; cp+=speed; if(cp>650) cp=-30; coin.style.right=cp+"px";
-let sb=parseInt(snake.style.bottom)||30; let rl=600-rp-rockSize; let cl=600-cp-25;
-if(rl>20 && rl<90 && sb<75){
-gameOver=true; clearInterval(timer); gameStarted=false;
-if(score>high){ high=score; localStorage.setItem("snakeHigh",high); showNamePopup(); }
-else { msg.innerText="💥 Waduna! Score: "+score; }
+function startGame(){
+  score=0; speed=5; gameStarted=true; gameOver=false;
+  snakeY=35; velocity=0; isJumping=false;
+  rockX=-80; coinX=-1000; lastRockScore=0;
+  rock.style.right="-80px"; coin.style.right="-40px"; snake.style.bottom="35px";
+  msg.innerText="Paninapan! 🐍💨";
+  cancelAnimationFrame(raf);
+  // Palaweni rock eka tikak parakku karala - kelenma wadune na
+  setTimeout(()=>{ rockX=600; }, 1200);
+  gameLoop();
 }
-if(cl>20 && cl<90 && sb>70 && sb<130){ score+=20; coin.style.right="-30px"; }
-scoreEl.innerText="Score: "+score+" | High: "+high;
-},20);
+
+function gameLoop(){
+  if(gameOver) return;
+  // Snake physics - kelenma udata yanna, tikak inne passe ebenawa
+  if(isJumping){
+    snakeY+=velocity; velocity-=gravity;
+    if(snakeY<=35){ snakeY=35; isJumping=false; velocity=0; snake.style.transform="scaleX(-1)"; }
+    snake.style.bottom=snakeY+"px";
+  }
+  // Rock move
+  rockX-=speed;
+  if(rockX < -80){
+    rockX = 620 + Math.random()*250;
+    score+=10;
+    if(speed<11) speed+=0.35;
+    if(Math.random()<0.3){ rock.innerText="🪨🪨"; rockSize=72; rock.style.fontSize="48px"; } else { rock.innerText="🪨"; rockSize=48; }
+  }
+  rock.style.right=(620-rockX)+"px";
+  // Coin move - uda thiyenne
+  coinX-=speed;
+  if(coinX < -40){ coinX = 620 + Math.random()*400 + 300; }
+  coin.style.right=(620-coinX)+"px";
+
+  // Collision - hitbox podi karala - gale kapila witharai wadune
+  let snakeLeft=40, snakeRight=95, snakeTop=snakeY+45, snakeBottom=snakeY;
+  let rockLeft=rockX, rockRight=rockX+rockSize;
+  // Rock eka snake gawa nam + snake eka bima nam witharai wadune
+  if(rockX>0 && rockRight>snakeLeft+12 && rockLeft<snakeRight-12 && snakeBottom<78){
+    endGame(); return;
+  }
+  // Coin gaththama
+  let coinLeft=coinX;
+  if(coinLeft>snakeLeft && coinLeft<snakeRight && snakeY>70 && snakeY<140){ score+=20; coinX=-40; }
+
+  scoreEl.innerText="Score: "+score+" | High: "+high;
+  raf=requestAnimationFrame(gameLoop);
+}
+
+function endGame(){
+  gameOver=true; gameStarted=false; cancelAnimationFrame(raf);
+  if(score>high){ high=score; localStorage.setItem("snakeHigh",high); msg.innerText="💥 Waduna! Score: "+score; showNamePopup(); }
+  else { msg.innerText="💥 Waduna! Score: "+score; }
+  scoreEl.innerText="Score: "+score+" | High: "+high;
 }
 function showNamePopup(){ document.getElementById("newScoreText").innerText="Score: "+score; document.getElementById("namePop").classList.add("show"); }
 function saveScore(){
-let name=document.getElementById("playerName").value.trim()||"Player";
-let local=JSON.parse(localStorage.getItem("snakeRank")||"[]");
-local.push({name,score}); local.sort((a,b)=>b.score-a.score); local=local.slice(0,5);
-localStorage.setItem("snakeRank",JSON.stringify(local));
-if(db){ db.ref("ranking").push({name,score,time:Date.now()}); }
-document.getElementById("namePop").classList.remove("show");
-msg.innerText="💥 Waduna! Score: "+score+" | Saved!";
-openRank();
+  let name=document.getElementById("playerName").value.trim()||"Player";
+  let local=JSON.parse(localStorage.getItem("snakeRank")||"[]");
+  local.push({name,score}); local.sort((a,b)=>b.score-a.score); local=local.slice(0,5);
+  localStorage.setItem("snakeRank",JSON.stringify(local));
+  if(db){ db.ref("ranking").push({name,score,time:Date.now()}); }
+  document.getElementById("namePop").classList.remove("show");
+  openRank();
 }
 function openRank(){
-document.getElementById("rankPop").classList.add("show");
-let local=JSON.parse(localStorage.getItem("snakeRank")||"[]");
-document.getElementById("localRank").innerHTML=local.length?local.map((r,i)=>`<div class="rankRow"><span>${i+1}. ${r.name}</span><span>${r.score}</span></div>`).join(""):"<p>Thama na</p>";
-if(db){
-db.ref("ranking").orderByChild("score").limitToLast(10).once("value",snap=>{
-let arr=[]; snap.forEach(c=>arr.push(c.val())); arr.sort((a,b)=>b.score-a.score);
-document.getElementById("rankList").innerHTML=arr.length?arr.map((r,i)=>`<div class="rankRow"><span>${i+1}. ${r.name}</span><span>${r.score}</span></div>`).join(""):"<p>Thama na</p>";
-});
-} else { document.getElementById("rankList").innerHTML="<p>Offline - Internet na</p>"; }
+  document.getElementById("rankPop").classList.add("show");
+  let local=JSON.parse(localStorage.getItem("snakeRank")||"[]");
+  document.getElementById("localRank").innerHTML=local.length?local.map((r,i)=>`<div class="rankRow"><span>${i+1}. ${r.name}</span><span>${r.score}</span></div>`).join(""):"<p>Thama na</p>";
+  if(db){
+    db.ref("ranking").orderByChild("score").limitToLast(10).once("value",snap=>{
+      let arr=[]; snap.forEach(c=>arr.push(c.val())); arr.sort((a,b)=>b.score-a.score);
+      document.getElementById("rankList").innerHTML=arr.length?arr.map((r,i)=>`<div class="rankRow"><span>${i+1}. ${r.name}</span><span>${r.score}</span></div>`).join(""):"<p>Thama na</p>";
+    });
+  } else { document.getElementById("rankList").innerHTML="<p>Offline - Internet na</p>"; }
 }
 function closeRank(){ document.getElementById("rankPop").classList.remove("show"); }
 scoreEl.innerText="Score: 0 | High: "+high;
 </script>
 </body>
-                      </html>
+</html>
