@@ -67,6 +67,14 @@ h1{color:white;margin:6px 0;font-size:24px}
 </div></div>
 <script>
 let score=0, correctInLevel=0, totalCorrect=0, level=1, qNum=1, answered=false, timer=null, timeLeft=10, currentAns=748, paused=false;
+// SAVE karapu eka load karanawa
+try{
+let s=JSON.parse(localStorage.getItem("mathsProSave")||"null");
+if(s){ score=s.score||0; correctInLevel=s.correctInLevel||0; totalCorrect=s.totalCorrect||0; level=s.level||1; qNum=s.qNum||1; }
+}catch(e){}
+function saveGame(){
+localStorage.setItem("mathsProSave", JSON.stringify({score, correctInLevel, totalCorrect, level, qNum}));
+}
 function updateBar(){ document.querySelectorAll(".seg").forEach((s,i)=>{ if(i<correctInLevel) s.classList.add("fill"); else s.classList.remove("fill"); }); }
 function startTimer(){
 clearInterval(timer); timeLeft=10;
@@ -96,16 +104,20 @@ btn.style.background="#00ff88"; score+=10; correctInLevel++; totalCorrect++;
 let p=document.getElementById("plus"); p.classList.remove("show"); void p.offsetWidth; p.classList.add("show");
 document.getElementById("starScore").innerText="⭐ "+score;
 document.getElementById("scoreText").innerText="Score: "+score+" | Level: "+level;
-updateBar();
-if(correctInLevel>=10){ setTimeout(()=>{ level++; correctInLevel=0; updateBar(); updateTop(); },600); } else { updateTop(); }
+updateBar(); saveGame();
+if(correctInLevel>=10){ setTimeout(()=>{ level++; correctInLevel=0; updateBar(); updateTop(); saveGame(); },600); } else { updateTop(); }
+setTimeout(()=>{ nextQ(); },1200);
 } else {
 btn.style.background="#ff4d4d";
 document.querySelectorAll(".opts button").forEach(b=>{ if(parseInt(b.innerText)===ans) b.style.background="#00ff88"; });
+saveGame();
+setTimeout(()=>{ nextQ(); },1500);
 }
 }
 function updateTop(){
 document.getElementById("levelText").innerHTML="Level "+level+"/100<br>Q "+qNum+"/10";
 document.getElementById("scoreText").innerText="Score: "+score+" | Level: "+level;
+document.getElementById("starScore").innerText="⭐ "+score;
 }
 function nextQ(){
 clearInterval(timer);
@@ -116,7 +128,7 @@ let opts=[ans,ans+1,ans-5].sort(()=>Math.random()-0.5);
 document.getElementById("q").innerText=a+" - "+b+" = ?";
 let btns=document.querySelectorAll(".opts button");
 btns.forEach((b,i)=>{b.innerText=opts[i];b.style.background="white";b.setAttribute("onclick",`check(this,${ans})`)});
-updateTop(); if(!paused) startTimer();
+updateTop(); saveGame(); if(!paused) startTimer();
 }
 function openSet(){
 document.getElementById("popPoints").innerText="⭐ Points: "+score;
@@ -133,9 +145,10 @@ closeSet();
 }
 function goBack(){
 score=0; correctInLevel=0; totalCorrect=0; level=1; qNum=1; paused=false;
+localStorage.removeItem("mathsProSave");
 document.getElementById("starScore").innerText="⭐ 0"; updateBar(); updateTop(); closeSet(); nextQ();
 }
-startTimer();
+updateTop(); updateBar(); startTimer();
 </script>
 </body>
-</html>
+                                                                                                                                                                                                                              </html>
