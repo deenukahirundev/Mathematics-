@@ -1,69 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Maths Pro</title>
 <style>
-body{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:center;font-family:Arial;background:linear-gradient(135deg,#ff00cc,#3333ff,#00ccff);padding:15px}
-.glass{background:rgba(255,255,255,0.25);backdrop-filter:blur(15px);border:1px solid rgba(255,255,255,0.5);border-radius:30px;padding:25px;text-align:center;color:white;box-shadow:0 10px 30px rgba(0,0,0,0.3);width:100%;max-width:400px;position:relative}
-h1{font-size:32px;margin:0}
-h2{font-size:45px;background:rgba(255,255,255,0.9);color:#333;padding:20px;border-radius:20px}
-button{font-size:28px;padding:15px 25px;margin:8px;border:none;border-radius:15px;background:rgba(255,255,255,0.9);font-weight:bold;box-shadow:0 5px 15px rgba(0,0,0,0.2);cursor:pointer}
-button.correct{background:#00ff88 !important;color:white}
-button.wrong{background:#ff3333 !important;color:white}
-#ans{font-size:28px;font-weight:bold;min-height:35px}
-#topbar{display:flex;justify-content:space-between;align-items:center}
-#setBtn{font-size:25px;background:white;border-radius:50%;width:45px;height:45px;padding:0}
-#timerBarWrap{width:100%;height:15px;background:rgba(255,255,255,0.3);border-radius:10px;margin:10px 0;overflow:hidden}
-#timerBar{height:100%;width:100%;background:#00ff88;transition:width 0.1s linear}
-#settingsPanel{display:none;background:white;color:#333;border-radius:20px;padding:15px;margin-top:10px}
-#settingsPanel button{font-size:20px;padding:10px 15px}
-#endScreen{display:none}
-#saveMsg{font-size:14px;color:#00ff88;font-weight:bold}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+html,body{width:100%;height:100%;height:100dvh;overflow:hidden}
+body{
+background:linear-gradient(180deg,#ff00a8,#7b00ff,#007bff);
+display:flex;justify-content:center;align-items:center;
+position:relative;padding:10px;
+}
+.sticker{position:absolute;font-size:32px;opacity:0.4;animation:float 6s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-10deg)}50%{transform:translateY(-15px) rotate(10deg)}}
+.s1{top:3%;left:4%}.s2{top:8%;right:6%;animation-delay:1s}
+.s3{top:32%;left:2%;animation-delay:2s}.s4{top:40%;right:2%;animation-delay:0.5s}
+.s5{bottom:12%;left:5%;animation-delay:1.5s}.s6{bottom:18%;right:6%;animation-delay:2.5s}
+.s7{top:62%;left:8%;animation-delay:0.8s}.s8{top:4%;left:42%;animation-delay:1.2s}
+.s9{bottom:4%;left:38%;animation-delay:2s}.s10{top:52%;right:12%;animation-delay:0.3s}
+.card{
+background:rgba(255,255,255,0.35);backdrop-filter:blur(10px);
+width:100%;max-width:340px;padding:16px;border-radius:25px;text-align:center;
+box-shadow:0 10px 30px rgba(0,0,0,0.3);position:relative;z-index:10;
+}
+.top{display:flex;justify-content:space-between;font-size:12px;color:white;font-weight:bold}
+h1{color:white;margin:6px 0;font-size:24px}
+.bar{height:10px;background:rgba(255,255,255,0.4);border-radius:20px;overflow:hidden;margin:6px 0}
+.fill{height:100%;width:20%;background:orange;border-radius:20px}
+.score{color:white;font-size:12px;margin-bottom:12px}
+.q{background:white;padding:16px;border-radius:15px;font-size:28px;font-weight:bold;margin-bottom:12px}
+.opts{display:flex;gap:8px;justify-content:center;margin-bottom:16px}
+.opts button{flex:1;padding:12px 5px;border:none;border-radius:10px;font-size:17px;font-weight:bold;background:white;cursor:pointer}
+.opts button:hover{background:#ffe600}
+.next{padding:10px 22px;border:none;border-radius:10px;font-weight:bold;background:white;cursor:pointer;font-size:16px}
 </style>
-<div class="glass">
-<div id="topbar">
-<button id="setBtn" onclick="toggleSet()">⚙️</button>
-<div><b>🏆 Level <span id="level">1</span>/100</b><br><small>Q <span id="qnum">1</span>/10</small></div>
-<div><b>⭐ <span id="score">0</span></b></div>
-</div>
-<div id="settingsPanel">
-<h3 style="margin:0">⚙️ Settings</h3>
-<p>⭐ Points: <b><span id="setPoints">0</span></b><br>🏆 Level: <b><span id="setLevel">1</span></b></p>
-<button onclick="pauseGame()">⏸️ Pause</button>
-<button onclick="resumeGame()">▶️ Resume</button>
-<button onclick="resetProgress()">🔄 Mula Idan</button>
-<button onclick="toggleSet()">❌ Close</button>
-<p id="saveMsg">✅ Auto Save ON</p>
-</div>
+</head>
+<body>
+<div class="sticker s1">➕</div>
+<div class="sticker s2">➗</div>
+<div class="sticker s3">✖️</div>
+<div class="sticker s4">📐</div>
+<div class="sticker s5">🧮</div>
+<div class="sticker s6">📏</div>
+<div class="sticker s7">➖</div>
+<div class="sticker s8">🔢</div>
+<div class="sticker s9">📚</div>
+<div class="sticker s10">✏️</div>
+<div class="card">
+<div class="top"><span>❄️</span><span>Level 1/100<br>Q 3/10</span><span>⭐ 0</span></div>
 <h1>✨ Maths Pro ✨</h1>
-<div id="timerBarWrap"><div id="timerBar"></div></div>
-<p style="margin:5px">Score: <span id="score2">0</span> | Level: <span id="level2">1</span></p>
-<div id="gameArea">
-<h2 id="q"></h2>
-<button id="b1" onclick="check(this)"></button>
-<button id="b2" onclick="check(this)"></button>
-<button id="b3" onclick="check(this)"></button>
-<p id="ans"></p>
-<button onclick="newQ()">Next ➡️</button>
+<div class="bar"><div class="fill"></div></div>
+<div class="score">Score: 0 | Level: 1</div>
+<div class="q" id="q">810 - 62 = ?</div>
+<div class="opts">
+<button onclick="check(this,748)">749</button>
+<button onclick="check(this,748)">748</button>
+<button onclick="check(this,748)">743</button>
 </div>
-<div id="endScreen">
-<h1>🎉 Your Good For Mathematics! 🎉</h1>
-<h2 style="font-size:28px">⭐ Points: <span id="finalScore">0</span></h2>
-<p style="font-size:25px;font-weight:bold">🏁 GAME END 🏁</p>
-<button onclick="resetProgress()">🔄 Aye Play Karanna</button>
-</div>
+<button class="next" onclick="nextQ()">Next ➡️</button>
 </div>
 <script>
-let correct, score=0, timer, t=10, level=1, qInLevel=1, paused=false, answered=false, maxNum=1000;
-function saveProgress(){localStorage.setItem("mathsProSave", JSON.stringify({level:level, qInLevel:qInLevel, score:score}));}
-function loadProgress(){let data=localStorage.getItem("mathsProSave"); if(data){let s=JSON.parse(data); level=s.level||1; qInLevel=s.qInLevel||1; score=s.score||0; document.getElementById("score").innerHTML=score; document.getElementById("score2").innerHTML=score;}}
-function resetProgress(){localStorage.removeItem("mathsProSave"); level=1; qInLevel=1; score=0; document.getElementById("score").innerHTML=0; document.getElementById("score2").innerHTML=0; document.getElementById("endScreen").style.display="none"; document.getElementById("gameArea").style.display="block"; document.getElementById("settingsPanel").style.display="none"; newQ();}
-window.addEventListener("beforeunload", saveProgress);
-function toggleSet(){let p=document.getElementById("settingsPanel"); p.style.display=p.style.display=="block"?"none":"block"; document.getElementById("setPoints").innerHTML=score; document.getElementById("setLevel").innerHTML=level;}
-function pauseGame(){paused=true; clearInterval(timer); document.getElementById("ans").innerHTML="Paused ⏸️";}
-function resumeGame(){paused=false; document.getElementById("ans").innerHTML=""; startTimer();}
-function startTimer(){clearInterval(timer); t=10; updateBar(); timer=setInterval(()=>{if(paused) return; t-=0.1; updateBar(); if(t<=0){clearInterval(timer); showCorrect("Time Out! Hari eka "); setTimeout(nextOrLevel,1200);}},100);}
-function updateBar(){let w=(t/10)*100; let bar=document.getElementById("timerBar"); bar.style.width=w+"%"; bar.style.background=w>50?"#00ff88":w>25?"#ffaa00":"#ff3333";}
-function showCorrect(msg){let btns=[document.getElementById("b1"),document.getElementById("b2"),document.getElementById("b3")]; btns.forEach(b=>{if(b.innerHTML==correct) b.classList.add("correct");}); document.getElementById("ans").innerHTML=msg+correct;}
-function newQ(){if(level>100){endGame(); return;} answered=false; maxNum=level>50?5000:1000; document.getElementById("level").innerHTML=level; document.getElementById("level2").innerHTML=level; document.getElementById("qnum").innerHTML=qInLevel; let a=Math.floor(Math.random()*maxNum)+1; let b=Math.floor(Math.random()*maxNum)+1; let ops=["+","-","*","/"]; let op=ops[Math.floor(Math.random()*4)]; if(op=="+"){correct=a+b;} if(op=="-"){if(b>a){let t2=a;a=b;b=t2;}correct=a-b;} if(op=="*"){a=Math.floor(Math.random()*50)+1; if(level>50) a=Math.floor(Math.random()*100)+1; b=Math.floor(Math.random()*20)+1; correct=a*b;} if(op=="/"){b=Math.floor(Math.random()*20)+1; correct=Math.floor(Math.random()*50)+1; if(level>50) correct=Math.floor(Math.random()*100)+1; a=b*correct;} let sign=op=="*"?"x":op=="/"?"÷":op; document.getElementById("q").innerHTML=a+" "+sign+" "+b+" = ?"; let opts=new Set([correct]); while(opts.size<3){let r=correct+Math.floor(Math.random()*21)-10; if(r>=0 && r!=correct) opts.add(r);} let arr=[...opts]; arr.sort(()=>Math.random()-0.5); let btns=[document.getElementById("b1"),document.getElementById("b2"),document.getElementById("b3")]; btns.forEach((btn,i)=>{btn.innerHTML=arr[i]; btn.classList.remove("correct","wrong");}); document.getElementById("ans").innerHTML=""; if(!paused) startTimer(); saveProgress();}
-function check(btn){if(answered||paused) return; answered=true; clearInterval(timer); if(btn.innerHTML==correct){score+=10; btn.classList.add("correct"); document.getElementById("score").innerHTML=score; document.getElementById("score2").innerHTML=score; document.getElementById("ans").innerHTML="Awesome! ✨ +10";}else{btn.classList.add("wrong"); showCorrect("Waradi! Hari eka ");} saveProgress(); setTimeout(nextOrLevel,1200);}
-function nextOrLevel(){qInLevel++; if(qInLevel>10){qInLevel=1; level++; if(level>100){endGame(); return;} document.getElementById("ans").innerHTML="🎉 Level "+(level-1)+" Iwara! Next Level "+level+"!"; saveProgress(); setTimeout(newQ,1200);}else{saveProgress(); newQ();}}
-function endGame(){localStorage.removeItem("mathsProSave"); document.getElementById("gameArea").style.display="none"; document.getElementById("endScreen").style.display="block"; document.getElementById("finalScore").innerHTML=score;}
-loadProgress(); newQ();
+let score=0,qNum=3,level=1;
+function check(btn,ans){
+let v=parseInt(btn.innerText);
+if(v===ans){btn.style.background="#00ff88";score+=10;alert("Hari! 🎉 Score: "+score);}
+else{btn.style.background="#ff4d4d";alert("Waradi! Hari uththare: "+ans);}
+}
+function nextQ(){
+let a=Math.floor(Math.random()*900)+100;
+let b=Math.floor(Math.random()*90)+10;
+let ans=a-b; qNum++;
+if(qNum>10){qNum=1;level++;}
+let opts=[ans,ans+1,ans-5].sort(()=>Math.random()-0.5);
+document.getElementById("q").innerText=a+" - "+b+" = ?";
+let btns=document.querySelectorAll(".opts button");
+btns.forEach((b,i)=>{b.innerText=opts[i];b.style.background="white";b.setAttribute("onclick",`check(this,${ans})`)});
+}
 </script>
+</body>
+  </html>
