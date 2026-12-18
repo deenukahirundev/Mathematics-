@@ -6,51 +6,40 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
 html,body{width:100%;height:100%;height:100dvh;overflow:hidden}
-body{
-background:linear-gradient(180deg,#ff00a8,#7b00ff,#007bff);
-display:flex;justify-content:center;align-items:center;
-position:relative;padding:10px;
-}
-.sticker{position:absolute;font-size:32px;opacity:0.4;animation:float 6s ease-in-out infinite}
+body{background:linear-gradient(180deg,#ff00a8,#7b00ff,#007bff);display:flex;justify-content:center;align-items:center;position:relative;padding:10px}
+.sticker{position:absolute;font-size:32px;opacity:.55;animation:float 6s ease-in-out infinite}
 @keyframes float{0%,100%{transform:translateY(0) rotate(-10deg)}50%{transform:translateY(-15px) rotate(10deg)}}
-.s1{top:3%;left:4%}.s2{top:8%;right:6%;animation-delay:1s}
-.s3{top:32%;left:2%;animation-delay:2s}.s4{top:40%;right:2%;animation-delay:0.5s}
-.s5{bottom:12%;left:5%;animation-delay:1.5s}.s6{bottom:18%;right:6%;animation-delay:2.5s}
-.s7{top:62%;left:8%;animation-delay:0.8s}.s8{top:4%;left:42%;animation-delay:1.2s}
-.s9{bottom:4%;left:38%;animation-delay:2s}.s10{top:52%;right:12%;animation-delay:0.3s}
-.card{
-background:rgba(255,255,255,0.35);backdrop-filter:blur(10px);
-width:100%;max-width:340px;padding:16px;border-radius:25px;text-align:center;
-box-shadow:0 10px 30px rgba(0,0,0,0.3);position:relative;z-index:10;
-}
-.top{display:flex;justify-content:space-between;font-size:12px;color:white;font-weight:bold}
+.s1{top:3%;left:4%}.s2{top:8%;right:6%;animation-delay:1s}.s3{top:32%;left:2%;animation-delay:2s}.s4{top:40%;right:2%;animation-delay:.5s}.s5{bottom:12%;left:5%;animation-delay:1.5s}.s6{bottom:18%;right:6%;animation-delay:2.5s}.s7{top:62%;left:8%;animation-delay:.8s}.s8{top:4%;left:42%;animation-delay:1.2s}.s9{bottom:4%;left:38%;animation-delay:2s}.s10{top:52%;right:12%;animation-delay:.3s}
+.card{background:rgba(255,255,255,.35);backdrop-filter:blur(10px);width:100%;max-width:340px;padding:16px;border-radius:25px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3);position:relative;z-index:10}
+.top{display:flex;justify-content:space-between;font-size:12px;color:white;font-weight:bold;align-items:center}
+.starBox{position:relative}
+.plus{position:absolute;top:15px;right:0;color:#ffe600;font-size:18px;font-weight:bold;opacity:0;pointer-events:none}
+.plus.show{animation:up 1s ease forwards}
+@keyframes up{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-25px)}}
 h1{color:white;margin:6px 0;font-size:24px}
-.bar{height:10px;background:rgba(255,255,255,0.4);border-radius:20px;overflow:hidden;margin:6px 0}
-.fill{height:100%;width:20%;background:orange;border-radius:20px}
+.bar10{display:flex;gap:3px;margin:6px 0}
+.seg{flex:1;height:12px;background:rgba(255,255,255,.4);border-radius:5px;transition:.3s}
+.seg.fill{background:#ffb300;box-shadow:0 0 8px #ffb300}
+.timerRow{display:flex;align-items:center;gap:6px;margin:4px 0}
+.timerText{color:white;font-weight:bold;font-size:13px;min-width:48px}
+.timerBar{flex:1;height:8px;background:rgba(255,255,255,.4);border-radius:20px;overflow:hidden}
+.timerFill{height:100%;width:100%;background:#00ff88;border-radius:20px;transition:width 1s linear}
+.timerFill.low{background:#ff3b30}
 .score{color:white;font-size:12px;margin-bottom:12px}
 .q{background:white;padding:16px;border-radius:15px;font-size:28px;font-weight:bold;margin-bottom:12px}
 .opts{display:flex;gap:8px;justify-content:center;margin-bottom:16px}
 .opts button{flex:1;padding:12px 5px;border:none;border-radius:10px;font-size:17px;font-weight:bold;background:white;cursor:pointer}
-.opts button:hover{background:#ffe600}
 .next{padding:10px 22px;border:none;border-radius:10px;font-weight:bold;background:white;cursor:pointer;font-size:16px}
 </style>
 </head>
 <body>
-<div class="sticker s1">➕</div>
-<div class="sticker s2">➗</div>
-<div class="sticker s3">✖️</div>
-<div class="sticker s4">📐</div>
-<div class="sticker s5">🧮</div>
-<div class="sticker s6">📏</div>
-<div class="sticker s7">➖</div>
-<div class="sticker s8">🔢</div>
-<div class="sticker s9">📚</div>
-<div class="sticker s10">✏️</div>
+<div class="sticker s1">➕</div><div class="sticker s2">➗</div><div class="sticker s3">✖️</div><div class="sticker s4">📐</div><div class="sticker s5">🧮</div><div class="sticker s6">📏</div><div class="sticker s7">➖</div><div class="sticker s8">🔢</div><div class="sticker s9">📚</div><div class="sticker s10">✏️</div>
 <div class="card">
-<div class="top"><span>❄️</span><span>Level 1/100<br>Q 3/10</span><span>⭐ 0</span></div>
+<div class="top"><span>❄️</span><span id="levelText">Level 1/100<br>Q 1/10</span><span class="starBox"><span id="starScore">⭐ 0</span><span class="plus" id="plus">+10</span></span></div>
 <h1>✨ Maths Pro ✨</h1>
-<div class="bar"><div class="fill"></div></div>
-<div class="score">Score: 0 | Level: 1</div>
+<div class="bar10"><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div></div>
+<div class="timerRow"><span class="timerText" id="timerText">⏰ 10s</span><div class="timerBar"><div class="timerFill" id="timerFill"></div></div></div>
+<div class="score" id="scoreText">Score: 0 | Level: 1</div>
 <div class="q" id="q">810 - 62 = ?</div>
 <div class="opts">
 <button onclick="check(this,748)">749</button>
@@ -60,22 +49,58 @@ h1{color:white;margin:6px 0;font-size:24px}
 <button class="next" onclick="nextQ()">Next ➡️</button>
 </div>
 <script>
-let score=0,qNum=3,level=1;
+let score=0, correctInLevel=0, level=1, qNum=1, answered=false, timer=null, timeLeft=10, currentAns=748;
+function updateBar(){
+document.querySelectorAll(".seg").forEach((s,i)=>{ if(i<correctInLevel) s.classList.add("fill"); else s.classList.remove("fill"); });
+}
+function startTimer(){
+clearInterval(timer); timeLeft=10;
+document.getElementById("timerText").innerText="⏰ 10s";
+let f=document.getElementById("timerFill"); f.style.width="100%"; f.classList.remove("low");
+timer=setInterval(()=>{
+timeLeft--;
+document.getElementById("timerText").innerText="⏰ "+timeLeft+"s";
+f.style.width=(timeLeft*10)+"%";
+if(timeLeft<=3) f.classList.add("low");
+if(timeLeft<=0){
+clearInterval(timer);
+if(!answered){ answered=true;
+document.querySelectorAll(".opts button").forEach(b=>{ if(parseInt(b.innerText)===currentAns) b.style.background="#00ff88"; });
+document.getElementById("timerText").innerText="⏰ Time Up!";
+}
+}
+},1000);
+}
 function check(btn,ans){
+if(answered) return; answered=true; clearInterval(timer);
 let v=parseInt(btn.innerText);
-if(v===ans){btn.style.background="#00ff88";score+=10;alert("Hari! 🎉 Score: "+score);}
-else{btn.style.background="#ff4d4d";alert("Waradi! Hari uththare: "+ans);}
+if(v===ans){
+btn.style.background="#00ff88"; score+=10; correctInLevel++;
+let p=document.getElementById("plus"); p.classList.remove("show"); void p.offsetWidth; p.classList.add("show");
+document.getElementById("starScore").innerText="⭐ "+score;
+document.getElementById("scoreText").innerText="Score: "+score+" | Level: "+level;
+updateBar();
+if(correctInLevel>=10){ setTimeout(()=>{ level++; correctInLevel=0; updateBar(); updateTop(); },600); } else { updateTop(); }
+} else {
+btn.style.background="#ff4d4d";
+document.querySelectorAll(".opts button").forEach(b=>{ if(parseInt(b.innerText)===ans) b.style.background="#00ff88"; });
+}
+}
+function updateTop(){
+document.getElementById("levelText").innerHTML="Level "+level+"/100<br>Q "+qNum+"/10";
+document.getElementById("scoreText").innerText="Score: "+score+" | Level: "+level;
 }
 function nextQ(){
 let a=Math.floor(Math.random()*900)+100;
 let b=Math.floor(Math.random()*90)+10;
-let ans=a-b; qNum++;
-if(qNum>10){qNum=1;level++;}
+let ans=a-b; currentAns=ans; qNum++; if(qNum>10) qNum=1; answered=false;
 let opts=[ans,ans+1,ans-5].sort(()=>Math.random()-0.5);
 document.getElementById("q").innerText=a+" - "+b+" = ?";
 let btns=document.querySelectorAll(".opts button");
 btns.forEach((b,i)=>{b.innerText=opts[i];b.style.background="white";b.setAttribute("onclick",`check(this,${ans})`)});
+updateTop(); startTimer();
 }
+startTimer();
 </script>
 </body>
   </html>
