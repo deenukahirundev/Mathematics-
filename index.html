@@ -12,6 +12,7 @@ body{background:linear-gradient(180deg,#ff00a8,#7b00ff,#007bff);display:flex;jus
 .s1{top:3%;left:4%}.s2{top:8%;right:6%;animation-delay:1s}.s3{top:32%;left:2%;animation-delay:2s}.s4{top:40%;right:2%;animation-delay:.5s}.s5{bottom:12%;left:5%;animation-delay:1.5s}.s6{bottom:18%;right:6%;animation-delay:2.5s}.s7{top:62%;left:8%;animation-delay:.8s}.s8{top:4%;left:42%;animation-delay:1.2s}.s9{bottom:4%;left:38%;animation-delay:2s}.s10{top:52%;right:12%;animation-delay:.3s}
 .card{background:rgba(255,255,255,.35);backdrop-filter:blur(10px);width:100%;max-width:340px;padding:16px;border-radius:25px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3);position:relative;z-index:10}
 .top{display:flex;justify-content:space-between;font-size:12px;color:white;font-weight:bold;align-items:center}
+.setBtn{background:rgba(255,255,255,.3);border:none;font-size:18px;width:32px;height:32px;border-radius:50%;cursor:pointer}
 .starBox{position:relative}
 .plus{position:absolute;top:15px;right:0;color:#ffe600;font-size:18px;font-weight:bold;opacity:0;pointer-events:none}
 .plus.show{animation:up 1s ease forwards}
@@ -21,7 +22,7 @@ h1{color:white;margin:6px 0;font-size:24px}
 .seg{flex:1;height:12px;background:rgba(255,255,255,.4);border-radius:5px;transition:.3s}
 .seg.fill{background:#ffb300;box-shadow:0 0 8px #ffb300}
 .timerRow{display:flex;align-items:center;gap:6px;margin:4px 0}
-.timerText{color:white;font-weight:bold;font-size:13px;min-width:48px}
+.timerText{color:white;font-weight:bold;font-size:13px;min-width:68px}
 .timerBar{flex:1;height:8px;background:rgba(255,255,255,.4);border-radius:20px;overflow:hidden}
 .timerFill{height:100%;width:100%;background:#00ff88;border-radius:20px;transition:width 1s linear}
 .timerFill.low{background:#ff3b30}
@@ -30,12 +31,19 @@ h1{color:white;margin:6px 0;font-size:24px}
 .opts{display:flex;gap:8px;justify-content:center;margin-bottom:16px}
 .opts button{flex:1;padding:12px 5px;border:none;border-radius:10px;font-size:17px;font-weight:bold;background:white;cursor:pointer}
 .next{padding:10px 22px;border:none;border-radius:10px;font-weight:bold;background:white;cursor:pointer;font-size:16px}
+.popup{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;justify-content:center;align-items:center;z-index:99}
+.popup.show{display:flex}
+.popBox{background:white;width:85%;max-width:300px;padding:20px;border-radius:20px;text-align:center}
+.popBox h2{margin-bottom:10px}
+.popBox p{font-size:16px;font-weight:bold;margin:8px 0}
+.popBox button{width:100%;padding:12px;border:none;border-radius:10px;margin-top:8px;font-size:15px;font-weight:bold;cursor:pointer}
+.btnPause{background:#ffe600}.btnBack{background:#ff9f43;color:white}.btnClose{background:#eee}
 </style>
 </head>
 <body>
 <div class="sticker s1">➕</div><div class="sticker s2">➗</div><div class="sticker s3">✖️</div><div class="sticker s4">📐</div><div class="sticker s5">🧮</div><div class="sticker s6">📏</div><div class="sticker s7">➖</div><div class="sticker s8">🔢</div><div class="sticker s9">📚</div><div class="sticker s10">✏️</div>
 <div class="card">
-<div class="top"><span>❄️</span><span id="levelText">Level 1/100<br>Q 1/10</span><span class="starBox"><span id="starScore">⭐ 0</span><span class="plus" id="plus">+10</span></span></div>
+<div class="top"><button class="setBtn" onclick="openSet()">⚙️</button><span id="levelText">Level 1/100<br>Q 1/10</span><span class="starBox"><span id="starScore">⭐ 0</span><span class="plus" id="plus">+10</span></span></div>
 <h1>✨ Maths Pro ✨</h1>
 <div class="bar10"><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div></div>
 <div class="timerRow"><span class="timerText" id="timerText">⏰ 10s</span><div class="timerBar"><div class="timerFill" id="timerFill"></div></div></div>
@@ -46,18 +54,26 @@ h1{color:white;margin:6px 0;font-size:24px}
 <button onclick="check(this,748)">748</button>
 <button onclick="check(this,748)">743</button>
 </div>
-<button class="next" onclick="nextQ()">Next ➡️</button>
+<button class="next" onclick="nextQ()">Skip ⏭️</button>
 </div>
+<div class="popup" id="popup"><div class="popBox">
+<h2>⚙️ Settings</h2>
+<p id="popPoints">⭐ Points: 0</p>
+<p id="popLevel">🏆 Level: 1</p>
+<p id="popCorrect">✅ Hari: 0</p>
+<button class="btnPause" id="pauseBtn" onclick="togglePause()">⏸️ Pause</button>
+<button class="btnBack" onclick="goBack()">🔙 Back - Aluthen Patanganna</button>
+<button class="btnClose" onclick="closeSet()">❌ Close</button>
+</div></div>
 <script>
-let score=0, correctInLevel=0, level=1, qNum=1, answered=false, timer=null, timeLeft=10, currentAns=748;
-function updateBar(){
-document.querySelectorAll(".seg").forEach((s,i)=>{ if(i<correctInLevel) s.classList.add("fill"); else s.classList.remove("fill"); });
-}
+let score=0, correctInLevel=0, totalCorrect=0, level=1, qNum=1, answered=false, timer=null, timeLeft=10, currentAns=748, paused=false;
+function updateBar(){ document.querySelectorAll(".seg").forEach((s,i)=>{ if(i<correctInLevel) s.classList.add("fill"); else s.classList.remove("fill"); }); }
 function startTimer(){
 clearInterval(timer); timeLeft=10;
 document.getElementById("timerText").innerText="⏰ 10s";
 let f=document.getElementById("timerFill"); f.style.width="100%"; f.classList.remove("low");
 timer=setInterval(()=>{
+if(paused) return;
 timeLeft--;
 document.getElementById("timerText").innerText="⏰ "+timeLeft+"s";
 f.style.width=(timeLeft*10)+"%";
@@ -67,15 +83,16 @@ clearInterval(timer);
 if(!answered){ answered=true;
 document.querySelectorAll(".opts button").forEach(b=>{ if(parseInt(b.innerText)===currentAns) b.style.background="#00ff88"; });
 document.getElementById("timerText").innerText="⏰ Time Up!";
+setTimeout(()=>{ nextQ(); },1500);
 }
 }
 },1000);
 }
 function check(btn,ans){
-if(answered) return; answered=true; clearInterval(timer);
+if(answered||paused) return; answered=true; clearInterval(timer);
 let v=parseInt(btn.innerText);
 if(v===ans){
-btn.style.background="#00ff88"; score+=10; correctInLevel++;
+btn.style.background="#00ff88"; score+=10; correctInLevel++; totalCorrect++;
 let p=document.getElementById("plus"); p.classList.remove("show"); void p.offsetWidth; p.classList.add("show");
 document.getElementById("starScore").innerText="⭐ "+score;
 document.getElementById("scoreText").innerText="Score: "+score+" | Level: "+level;
@@ -91,6 +108,7 @@ document.getElementById("levelText").innerHTML="Level "+level+"/100<br>Q "+qNum+
 document.getElementById("scoreText").innerText="Score: "+score+" | Level: "+level;
 }
 function nextQ(){
+clearInterval(timer);
 let a=Math.floor(Math.random()*900)+100;
 let b=Math.floor(Math.random()*90)+10;
 let ans=a-b; currentAns=ans; qNum++; if(qNum>10) qNum=1; answered=false;
@@ -98,9 +116,26 @@ let opts=[ans,ans+1,ans-5].sort(()=>Math.random()-0.5);
 document.getElementById("q").innerText=a+" - "+b+" = ?";
 let btns=document.querySelectorAll(".opts button");
 btns.forEach((b,i)=>{b.innerText=opts[i];b.style.background="white";b.setAttribute("onclick",`check(this,${ans})`)});
-updateTop(); startTimer();
+updateTop(); if(!paused) startTimer();
+}
+function openSet(){
+document.getElementById("popPoints").innerText="⭐ Points: "+score;
+document.getElementById("popLevel").innerText="🏆 Level: "+level;
+document.getElementById("popCorrect").innerText="✅ Hari: "+totalCorrect;
+document.getElementById("popup").classList.add("show");
+}
+function closeSet(){ document.getElementById("popup").classList.remove("show"); }
+function togglePause(){
+paused=!paused;
+document.getElementById("pauseBtn").innerText=paused?"▶️ Resume":"⏸️ Pause";
+if(!paused) startTimer(); else clearInterval(timer);
+closeSet();
+}
+function goBack(){
+score=0; correctInLevel=0; totalCorrect=0; level=1; qNum=1; paused=false;
+document.getElementById("starScore").innerText="⭐ 0"; updateBar(); updateTop(); closeSet(); nextQ();
 }
 startTimer();
 </script>
 </body>
-  </html>
+</html>
